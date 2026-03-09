@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniGrocery POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+
+  <!-- ══════════════ LOGIN OVERLAY ══════════════ -->
+  <div id="login-overlay">
+    <div class="login-bg-art">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon">🛒</div>
+        <h1>MiniGrocery <span>POS</span></h1>
+        <p>Point of Sale System</p>
+      </div>
+      <form id="login-form" novalidate>
+        <div class="field-group">
+          <label for="username">Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="username" placeholder="Enter username" autocomplete="off" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="password" placeholder="Enter password" required />
+            <button type="button" id="toggle-pass" class="toggle-pass">👁</button>
+          </div>
+        </div>
+        <div id="login-error" class="login-error hidden"></div>
+        <button type="submit" id="login-btn" class="btn-login">
+          <span id="btn-text">Sign In</span>
+          <span id="btn-loader" class="hidden loader-dots"><span></span><span></span><span></span></span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════ MAIN APP ══════════════ -->
+  <div id="app" class="hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon-sm">🛒</div>
+        <span>MiniGrocery</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="pos">
+          <span class="nav-icon">🏪</span> POS
+        </a>
+        <a href="#" class="nav-item" data-page="inventory" id="nav-inventory">
+          <span class="nav-icon">📦</span> Inventory
+        </a>
+        <a href="#" class="nav-item" data-page="reports" id="nav-reports">
+          <span class="nav-icon">📊</span> Reports
+        </a>
+        <a href="#" class="nav-item admin-only hidden" data-page="users">
+          <span class="nav-icon">👥</span> Users
+        </a>
+        <a href="#" class="nav-item admin-only hidden" data-page="settings">
+          <span class="nav-icon">⚙️</span> Settings
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <div class="user-info">
+            <span id="display-name">Admin</span>
+            <small id="display-role">Administrator</small>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn-logout" title="Sign out">⏻</button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+      <!-- POS Page -->
+      <section id="page-pos" class="page active">
+        <div class="page-header">
+          <h2>Point of Sale</h2>
+          <span class="page-badge" id="pos-date"></span>
+        </div>
+        <div class="pos-placeholder">
+          <div class="placeholder-icon">🏪</div>
+          <h3>POS Interface</h3>
+          <p>Your POS system content will appear here.</p>
+        </div>
+      </section>
+
+      <!-- Inventory Page -->
+      <section id="page-inventory" class="page hidden">
+        <div class="page-header">
+          <h2>Inventory</h2>
+        </div>
+        <div class="pos-placeholder">
+          <div class="placeholder-icon">📦</div>
+          <h3>Inventory Management</h3>
+          <p id="inventory-access-msg">Manage your product stock here.</p>
+        </div>
+      </section>
+
+      <!-- Reports Page -->
+      <section id="page-reports" class="page hidden">
+        <div class="page-header">
+          <h2>Reports</h2>
+        </div>
+        <div class="pos-placeholder">
+          <div class="placeholder-icon">📊</div>
+          <h3>Sales Reports</h3>
+          <p id="reports-access-msg">View your sales reports here.</p>
+        </div>
+      </section>
+
+      <!-- Users Page (Admin Only) -->
+      <section id="page-users" class="page hidden">
+        <div class="page-header">
+          <h2>User Management</h2>
+          <button class="btn-add" id="btn-add-user">+ Add Cashier</button>
+        </div>
+        <div class="users-table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Permissions</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="5" class="table-loading">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Settings Page (Admin Only) -->
+      <section id="page-settings" class="page hidden">
+        <div class="page-header">
+          <h2>Settings</h2>
+        </div>
+        <div class="pos-placeholder">
+          <div class="placeholder-icon">⚙️</div>
+          <h3>System Settings</h3>
+          <p>Configure your POS system settings here.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ══════════════ ADD/EDIT USER MODAL ══════════════ -->
+  <div id="user-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Add Cashier</h3>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <form id="user-form" novalidate>
+        <input type="hidden" id="edit-uid" />
+        <div class="field-group">
+          <label>Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="new-username" placeholder="e.g. cashier1" required />
+          </div>
+        </div>
+        <div class="field-group" id="password-field-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="new-password" placeholder="Min 6 characters" />
+          </div>
+          <small id="pass-hint" class="field-hint">Leave blank to keep current password</small>
+        </div>
+        <div class="field-group">
+          <label>Permissions</label>
+          <div class="perms-grid">
+            <label class="perm-item">
+              <input type="checkbox" id="perm-pos" checked disabled />
+              <span>POS <small>(always on)</small></span>
+            </label>
+            <label class="perm-item">
+              <input type="checkbox" id="perm-inventory" />
+              <span>Inventory</span>
+            </label>
+            <label class="perm-item">
+              <input type="checkbox" id="perm-reports" />
+              <span>Reports</span>
+            </label>
+          </div>
+        </div>
+        <div id="modal-error" class="login-error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="btn-cancel">Cancel</button>
+          <button type="submit" class="btn-save" id="btn-save">
+            <span id="save-text">Save User</span>
+            <span id="save-loader" class="hidden loader-dots"><span></span><span></span><span></span></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════ CONFIRM DELETE MODAL ══════════════ -->
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="modal-card small">
+      <div class="modal-header">
+        <h3>Remove User</h3>
+        <button class="modal-close" id="confirm-close">✕</button>
+      </div>
+      <p class="confirm-msg">Are you sure you want to remove <strong id="confirm-username"></strong>? This cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="confirm-cancel">Cancel</button>
+        <button class="btn-danger" id="confirm-delete">Yes, Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
